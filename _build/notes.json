@@ -1,0 +1,52 @@
+[
+ {
+  "title": "What kind of three is it?",
+  "time": "45 sec",
+  "notes": "Good morning. My project uses unsupervised machine learning to answer one basketball question: what types of three-point shots does Stephen Curry take, and how is his shot selection different from the rest of the NBA?\n\nI picked Curry because he is one of my favorite players and he is known for changing how teams use the three. I wanted a project I actually care about, not a random dataset.\n\nThe photo is Curry shooting during the 2014-15 season, which is the same season as my data."
+ },
+ {
+  "title": "The question and the data",
+  "time": "1 min",
+  "notes": "The data is the NBA Shot Logs dataset from the 2014-15 season. It covers 904 games, from October 28, 2014 to March 4, 2015.\n\nAfter cleaning, I have 33,024 three-point attempts from 281 players. Only 450 of those are Curry's. That is far below the 10,000-point requirement, so I could not cluster Curry alone. Instead, I let the algorithms learn shot types from other players, and then I compare Curry against them.\n\nI use only three features: how far the shot is from the basket, how far away the closest defender is, and how many dribbles the shooter took before shooting. I chose these because each one is easy to understand and describes a different part of the shot: where, how open, and how it was created."
+ },
+ {
+  "title": "The game plan",
+  "time": "1 min",
+  "notes": "Here are my four steps.\n\nFirst, cleaning. A three-pointer must be at least 22 feet from the basket. 872 three-point attempts, about 2.6 percent, were recorded closer than that, so I removed them as data errors. I also removed 6 of Curry's shots for the same reason, leaving him 450.\n\nSecond, I took a random sample of 10,000 threes from players other than Curry, with random seed 42, and scaled each feature to mean 0 and standard deviation 1. Scaling matters because feet and dribble counts are on different scales.\n\nThird, I ran three algorithms: K-Means, Agglomerative clustering with Ward linkage, and DBSCAN.\n\nFourth, I treated Curry's 450 threes as unseen data. The model never trained on them. I assigned them to the learned clusters.\n\nOne important point: whether the shot went in is NOT a feature. I only use made or missed afterwards to compute shooting percentages."
+ },
+ {
+  "title": "Picking K = 4",
+  "time": "1 min",
+  "notes": "To choose the number of clusters for K-Means, I used two tools.\n\nOn the left is the elbow plot. Inertia always goes down as K goes up, so I look for where the drop slows down. The curve bends around K equals 4.\n\nOn the right is the silhouette score, where higher means better separated clusters. K equals 2 has the highest score, 0.570, but two groups are too few to describe different shot types. At K equals 4 the score goes back up to 0.481, and then it drops sharply to 0.291 at K equals 5.\n\nSo K equals 4 is a balance: good separation, and enough groups to be meaningful."
+ },
+ {
+  "title": "Four types of threes",
+  "time": "1 min 15 sec",
+  "notes": "These are the four clusters K-Means found. I named them by looking at the cluster centers in original units.\n\nTypical three: about 24.5 feet, defender about 5 feet away, almost no dribbles. This is 77 percent of league threes.\n\nWide-open three: same distance, but the defender is almost 12 feet away. These are the best shots for the league, at 40.4 percent.\n\nOff-the-dribble three: about 9 dribbles before the shot, with a defender close by. Only 7.7 percent of league threes, and the league makes 31.9 percent.\n\nDeep three: almost 37 feet. These are rare, 1.4 percent, and the league makes only 7.7 percent. Many are probably end-of-quarter heaves, but I did not check the game clock, so I cannot say that for sure.\n\nThe shares and three-point percentages are for all 32,574 non-Curry threes."
+ },
+ {
+  "title": "Three algorithms, one answer?",
+  "time": "1 min 15 sec",
+  "notes": "This plot shows the same 10,000 training shots clustered three ways. I used PCA only to draw the data in two dimensions. The first two components explain 72 percent of the variance.\n\nK-Means had the best silhouette score, 0.481.\n\nAgglomerative Ward found almost the same groups, with a silhouette of 0.457, and it put 85.6 percent of shots in the same cluster as K-Means. Two different methods agreeing gives me more confidence that the groups are real.\n\nDBSCAN behaved very differently. With eps 0.5 it found only one big cluster and marked 2.9 percent of shots as noise. When I made eps smaller, 0.3, it broke the data into 14 small pieces with a negative silhouette.\n\nThis tells me something about the data: NBA threes do not form separate islands. They form one continuous dense cloud, and DBSCAN needs gaps in density to split clusters. So for this data, K-Means is the most useful."
+ },
+ {
+  "title": "Curry's signature: off the dribble",
+  "time": "1 min",
+  "notes": "Now the main result. I assigned Curry's 450 unseen threes to the K-Means clusters.\n\n24.2 percent of Curry's threes are off-the-dribble threes. For the rest of the league it is only 7.7 percent. That is about three times the league share.\n\nHe takes fewer typical threes: 62.9 percent compared with 77 percent for the league. His wide-open and deep shares are close to the league.\n\nSo the model separates Curry mainly on one thing: he creates his own three-point shots with the dribble much more often than other players."
+ },
+ {
+  "title": "And he makes them",
+  "time": "1 min",
+  "notes": "Shooting percentage was not used to build the clusters, so this is an independent check.\n\nOverall, Curry made 42.0 percent of his threes in this data, compared with 35.1 percent for the rest of the league.\n\nThe biggest gap is on off-the-dribble threes: Curry made 46.8 percent while the league made 31.9 percent. That is a 14.9-point gap on the hardest common shot type.\n\nOne caution: some of Curry's groups are small. He has only 6 deep threes, so his 16.7 percent there is not reliable."
+ },
+ {
+  "title": "Try it: live demo",
+  "time": "1 min",
+  "notes": "The notebook runs in Google Colab and has an interactive demo built with ipywidgets.\n\nYou enter a shot distance, the defender distance, and the number of dribbles. The trained K-Means model scales the input and assigns it to a shot type. The star shows where the new shot lands, next to Curry's shots and the league's.\n\nIn this example, a 26-foot shot with the defender 4 feet away after 9 dribbles is classified as an off-the-dribble three.\n\n[If time allows: open Colab and try one or two shots live. If Colab is slow, use this screenshot.]"
+ },
+ {
+  "title": "Takeaways",
+  "time": "45 sec",
+  "notes": "To wrap up.\n\nOne: league three-pointers fall into four understandable shot types, and K-Means gave the clearest version.\n\nTwo: DBSCAN showed that the data is one continuous cloud, which is a useful lesson about when density-based clustering works.\n\nThree: Curry stands out because he takes about three times the league share of off-the-dribble threes, and he makes them at 46.8 percent.\n\nThe main limitations are that the data covers only part of one season, there are only three features with no court location, and some Curry groups are small. Next, I would use several seasons and court coordinates.\n\nThank you. I am happy to take questions."
+ }
+]

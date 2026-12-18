@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+__pycache__/
+.ipynb_checkpoints/
+# Raw data: the notebook loads it locally or downloads it automatically
+shot_logs.csv
